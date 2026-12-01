@@ -25,8 +25,8 @@ Array<T>::Array(unsigned int n)
 {
 	cnt = n;
 	arr = new T[n];
-	for (unsigned int i = 0; i < n; i++)
-		arr[i] = 0;
+	// for (unsigned int i = 0; i < n; i++)
+	// 	arr[i] = 0;
 }
 
 template<typename T>
@@ -46,7 +46,7 @@ Array<T>::Array(const Array& array) : arr(NULL), cnt(0)
 }
 
 template<typename T>
-T& Array<T>::operator=(const Array& array)
+Array<T>& Array<T>::operator=(const Array& array)
 {
 	if (this != &array)
 	{

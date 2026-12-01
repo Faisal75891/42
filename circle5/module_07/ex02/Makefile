@@ -1,12 +1,13 @@
 NAME = a
 SRC = main.cpp
 OBJ = main.o
-CXXFLAGS = -Wall -Wextra -Werror -std=c++98
+HEADERS = Array.hpp
+CXXFLAGS = -Wall -Wextra -Werror -std=c++98 -I.
 CXX = c++
 
 all: $(NAME)
 
-$(NAME): $(SRC)
+$(NAME): $(SRC) $(HEADERS)
 	$(CXX) $(CXXFLAGS) $(SRC) -o $(NAME)
 
 clean:

@@ -19,6 +19,8 @@ int	main(void)
 
 	iter(arr, 3, increment<int>);
 	iter(arr, 3, print<int>);
+    iter(arr, 1, changeTo42);
 	std::cout << '\n';
+	// iter(c_arr, 3, increment<int>);
 	iter(c_arr, 3, print<int>);
 }

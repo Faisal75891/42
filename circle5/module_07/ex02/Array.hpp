@@ -23,7 +23,7 @@ class Array
 		~Array();
 		Array(unsigned int n);
 		Array(const Array& array);
-		T&				operator=(const Array& array);
+		Array<T>&		operator=(const Array& array);
 		T&				operator[] (unsigned int i);
 		const T&		operator[] (unsigned int i) const;
 		unsigned int	size() const;
