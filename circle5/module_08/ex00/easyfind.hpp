@@ -17,7 +17,7 @@
 #include <exception>
 
 template<typename T>
-int	easyFind(T &container, int value)
+T	easyFind(T &container, int value)
 {
 	typename T::iterator found = std::find(container.begin(), container.end(), value);
 

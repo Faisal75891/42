@@ -26,7 +26,7 @@ int	main(int, char**)
 	v.push_back(30);
 
 	std::list<int>	l;
-	l. = {7, 8, 9};
+	l = {7, 8, 9};
 
 	std::deque<int>	d = {50, 60, 70};
 
