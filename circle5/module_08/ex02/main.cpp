@@ -8,6 +8,13 @@ int main()
     mstack.push(5);
     mstack.push(17);
 
+    {
+        std::cout << "[testing copy constructor\n";
+        Container test(mstack);
+        Container test2;
+        test2 = test;
+        std::cout << "Good!]\n\n";
+    }
     std::cout << mstack.top() << std::endl;
     
     mstack.pop();

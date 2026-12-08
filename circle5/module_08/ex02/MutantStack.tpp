@@ -1,5 +1,6 @@
 
 #include "MutantStack.hpp"
+#include <iostream>
 
 template <typename T, class Container>
 MutantStack<T, Container>::MutantStack() : std::stack<T, Container>()
@@ -16,7 +17,7 @@ template <class T, class Container>
 MutantStack<T, Container>& MutantStack<T, Container>::operator=(const MutantStack& src)
 {
 	if (this != &src)
-		this = src;
+		std::stack<T, Container>::operator=(src);
 	return (*this);
 }
 

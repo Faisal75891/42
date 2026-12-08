@@ -11,9 +11,7 @@
 /* ************************************************************************** */
 
 #include <iostream>
-#include <array>
 #include <vector>
-#include <forward_list>
 #include <list>
 #include <deque>
 #include "easyfind.hpp"
@@ -26,9 +24,14 @@ int	main(int, char**)
 	v.push_back(30);
 
 	std::list<int>	l;
-	l = {7, 8, 9};
+	l.push_back(7);
+	l.push_back(8);
+	l.push_back(9);
 
-	std::deque<int>	d = {50, 60, 70};
+	std::deque<int>	d;
+	d.push_back(50);
+	d.push_back(60);
+	d.push_back(70);
 
 	std::cout << easyFind(v, 10) << '\n';
 	std::cout << easyFind(v, 20) << '\n';
@@ -39,6 +42,7 @@ int	main(int, char**)
 	std::cout << easyFind(d, 50) << '\n';
 	std::cout << easyFind(d, 60) << '\n';
 	std::cout << easyFind(d, 70) << '\n';
+	std::cout << "\nTesting Exceptions: \n";
 	try
 	{
 		std::cout << easyFind(v, 11) << '\n';
