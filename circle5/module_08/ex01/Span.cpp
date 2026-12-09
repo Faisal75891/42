@@ -1,5 +1,6 @@
 
 #include "Span.hpp"
+#include <cstdlib>
 
 Span::Span(): size(0), pos(0)
 {
@@ -42,10 +43,8 @@ void	Span::printSpan() const
 
 void			Span::addNumber(int number)
 {
-	if (this->pos + 1 > this->size)
+	if (this->pos >= this->size)
 		throw (Span::ArrayFullException());
-	else if ((this->pos != 0 && this->storage.empty()) || (this->storage.max_size() < this->size))
-		throw (Span::VectorInvalidException());
 	else
 	{
 		this->storage.push_back(number);
@@ -53,14 +52,14 @@ void			Span::addNumber(int number)
 	}
 }
 
-void			Span::addNumber(unsigned int range, time_t seed)
+void			Span::addNumber(unsigned int range, std::time_t seed)
 {
-	srand(seed);
+	std::srand(seed);
 	for (size_t i = 0; i < range; i++)
 	{
 		try
 		{
-			addNumber(rand());
+			addNumber(std::rand());
 		}
 		catch(const std::exception& e)
 		{

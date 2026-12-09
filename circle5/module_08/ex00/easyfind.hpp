@@ -14,14 +14,26 @@
 
 #include <algorithm>
 #include <iterator>
-#include <exception>
+#include <stdexcept>
 
 template<typename T>
-T	easyFind(T &container, int value)
+typename T::iterator	easyFind(T &container, int value)
 {
-	typename T::iterator found = std::find(container.begin(), container.end(), value);
+	typename T::iterator found =
+        std::find(container.begin(), container.end(), value);
 
 	if (found == container.end())
 		throw std::out_of_range("Not found");
-	return std::distance(container.begin(), found);
+	return (found);
+}
+
+template <typename T>
+typename T::const_iterator	easyFind(const T &container, int value)
+{
+    typename T::const_iterator found =
+        std::find(container.begin(), container.end(), value);
+
+	if (found == container.end())
+		throw std::out_of_range("Not found");
+    return (found);
 }

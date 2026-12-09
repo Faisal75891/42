@@ -30,6 +30,23 @@ int main()
         ++it;
     }
     std::stack<int> s(mstack);
-    // std::list<int> s(mstack);
+
+    Container copied(mstack);
+    Container assigned;
+    assigned = copied;
+    const Container& constAssigned = assigned;
+    Container::const_iterator constIt = constAssigned.begin();
+    Container::const_iterator constEnd = constAssigned.end();
+    int count = 0;
+    while (constIt != constEnd)
+    {
+        ++count;
+        ++constIt;
+    }
+    std::cout << "copied size: " << count << std::endl;
+
+    MutantStack<int, std::list<int> > listStack;
+    listStack.push(42);
+    std::cout << "list-backed value: " << *listStack.begin() << std::endl;
     return 0;
 }

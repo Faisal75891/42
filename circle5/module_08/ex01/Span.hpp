@@ -18,6 +18,7 @@
 #include <algorithm>
 #include <climits>
 #include <exception>
+#include <ctime>
 
 class Span
 {
@@ -34,7 +35,9 @@ class Span
 		void			printSpan() const;
 
 		void			addNumber(int number);
-		void			addNumber(unsigned int range, time_t seed);
+		void			addNumber(unsigned int range, std::time_t seed);
+		template <typename InputIterator>
+		void			addNumber(InputIterator first, InputIterator last);
 
 		unsigned int	shortestSpan() const;
 		unsigned int	longestSpan() const;
@@ -59,3 +62,15 @@ class Span
 				virtual const char	*what() const throw();
 		};
 };
+
+template <typename InputIterator>
+void	Span::addNumber(InputIterator first, InputIterator last)
+{
+	std::vector<int>	newNumbers(first, last);
+
+	if (newNumbers.size() > this->size - this->pos)
+		throw (Span::ArrayFullException());
+	this->storage.insert(this->storage.end(), newNumbers.begin(),
+		newNumbers.end());
+	this->pos += static_cast<unsigned int>(newNumbers.size());
+}
