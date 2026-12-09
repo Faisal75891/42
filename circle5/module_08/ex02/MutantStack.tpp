@@ -1,5 +1,6 @@
 
 #include "MutantStack.hpp"
+#include <iostream>
 
 template <typename T, class Container>
 MutantStack<T, Container>::MutantStack() : std::stack<T, Container>()
