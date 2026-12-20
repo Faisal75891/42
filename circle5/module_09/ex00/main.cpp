@@ -5,6 +5,7 @@
 #include <map>
 #include <utility>
 #include <cstdlib>
+#include <time.h>
 
 enum LineError
 {
@@ -16,136 +17,155 @@ enum LineError
 	Empty,
 };
 
+struct ValidationResult
+{
+	LineError	error;
+	std::string	date;
+
+	ValidationResult(LineError error, const std::string& date)
+		: error(error), date(date) {}
+};
+
 bool	incompleteLine(std::string line)
 {
-	(void)line;
-	return false;
+	std::string::size_type sep_pos;
+	sep_pos = line.find('|');
+	if (sep_pos == std::string::npos)
+		return true;
+	std::string date = line.substr(0, line.find(','));
+	const std::string value = line.substr(sep_pos + 1);
+	std::string whitespace = " \t\n\r\f\v";
+
+	return (date.find_first_not_of(whitespace) == std::string::npos
+		|| value.find_first_not_of(whitespace) == std::string::npos);
 }
 
-bool	invalidDate(std::string line)
+int	getDaysInMonth(int month, int year)
 {
-	(void)line;
-
-	return false;
-
+	switch (month)
+	{
+		case 2:
+			return __isleap(year) ? 29 : 28; // <--- defined in time.h
+		case 4: case 6: case 9: case 11:
+			return 30;
+		default:
+			return (31);
+	}
 }
 
-bool	numberTooLarge(std::string line)
+bool	validDate(std::string date)
 {
-	(void)line;
-	return false;
+	int	year = std::atoi(date.substr(0, date.find('-')).c_str());
+	int	month = std::atoi(date.substr(date.find('-') + 1, date.find_last_of('-')).c_str());
+	int	day = std::atoi(date.substr(date.find_last_of('-') + 1).c_str());
 
+	// std::cout << year << "-" << month << "-" << day << std::endl;
+	if (year < 2009 || month < 1 || month > 12)
+		return false;
+	int	maxDays = getDaysInMonth(month, year);
+	return (day >= 1 && day <= maxDays);
 }
 
-bool	notPositiveNumber(std::string line)
+bool	numberTooLarge(double value)
 {
-
-	(void)line;
-	return false;
+	return (value > 1000);
 }
 
-
-LineError	isValidLine(std::string line)
+bool	positiveNumber(double value)
 {
-	if (incompleteLine(line)) return IncompleteLine;
-	if (line.empty()) return Empty;
-	if (invalidDate(line)) return BadDate;
-	if (numberTooLarge(line)) return NumberTooLarge;
-	if (notPositiveNumber(line)) return NotPositiveNumber;
-	return None;
+	return (value > 0);
 }
 
-std::map<std::string, float> parseDataIntoMap(std::string path)
+// checks if the line  given is valid
+ValidationResult	isValidLine(std::string line)
+{
+	std::string date = line.substr(0, line.find('|'));
+	double value = strtod(line.substr(line.find('|') + 1, std::string::npos).c_str(), NULL);
+	
+	if (line.empty()) return ValidationResult(Empty, "");
+	if (!validDate(date)) return ValidationResult(BadDate, date);
+	if (incompleteLine(line)) return ValidationResult(IncompleteLine, "");
+	if (numberTooLarge(value)) return ValidationResult(NumberTooLarge, date);
+	if (!positiveNumber(value)) return ValidationResult(NotPositiveNumber, date);
+	return ValidationResult(None, date);
+}
+
+// stores the csv inside map<>
+std::map<std::string, double> parseDataIntoMap(std::string path)
 {
 	std::string	line;
-	LineError err;
 	std::string	date;
-	float	value;
+	double	value;
 
-	std::map<std::string, float>	db;
+	std::map<std::string, double>	db;
 	std::ifstream	data(path.c_str());
 
+	getline(data, line); // skip first line
 	while (std::getline(data, line))
 	{
-		err = isValidLine(line); 
-		if (err != None)
-		{
-			// delete map and return an empty one.
-			db.clear();
-			return std::map<std::string,float>();
-		}
-		else
-		{
-			// TODO: need a way to safely extract values
-			date = line.substr(0, 10);
-			value = static_cast<float>(strtod(line.substr(12, std::string::npos).c_str(), NULL));
-			db.insert(std::pair<std::string, float>(date, value));
-		}
+		date = line.substr(0, line.find(','));
+		value = strtod(line.substr(line.find(',') + 1, std::string::npos).c_str(), NULL);
+		db.insert(std::pair<std::string, double>(date, value));
 	}
-
 	return (db);
 }
 
-std::string errorToString(LineError err)
+std::string errorToString(const ValidationResult& result)
 {
-	switch (err)
+	switch (result.error)
 	{
 		case Empty:	return "Line is Empty.";
 		case NotPositiveNumber: return "not a positive number.";
-		case BadDate: return "bad input => [DATE]"; // TODO: figure out how to print the date
+		case BadDate: return "bad input => " + result.date;
 		case NumberTooLarge: return "too large a number.";
 		case IncompleteLine: return "missing date or value";
-		default: return "Unkown Error";
+		default: return "Unknown Error";
 	}
 }
 
 // read input file
-void	printValidExchangeRates(std::ifstream& input, std::map<std::string, float> data)
+void	printValidExchangeRates(std::ifstream& input, std::map<std::string, double> data)
 {
 	std::string	line;
-	LineError err;
+	ValidationResult result(None, "");
 	std::string	date;
-	float	value;
+	double	value;
+	char	*end;
 
+	// skip first line
+	getline(input, line);
 	while (std::getline(input, line))
 	{
-		err = isValidLine(line);
-		if (err != None)
+		result = isValidLine(line);
+		if (result.error != None)
 		{
-			std::cout << "Error: " << errorToString(err) << std::endl;
+			std::cerr << "Error: " << errorToString(result) << std::endl;
 		}
 		else
 		{
-			// TODO: need a way to safely extract values
-			date = line.substr(0, 10);
-			value = static_cast<float>(strtod(line.substr(12, std::string::npos).c_str(), NULL));
+			date = result.date;
+			date.erase(0, date.find_first_not_of(" \t\n\r\f\v"));
+			date.erase(date.find_last_not_of(" \t\n\r\f\v") + 1);
 
-			// Look up dates. Can be cleaner
-			std::map<std::string, float>::iterator it = data.lower_bound(date);
-			if (it == data.end())
+			// Look up dates.
+			std::map<std::string, double>::iterator it = data.upper_bound(date);
+			if (it == data.begin())
 			{
-				// IDK what to do here.
-				it--;
+				std::cerr << "Error: no earlier exhange rates for " << date << std::endl;
+				continue ;
 			}
-			else if (it->first == date)
-			{
-				// means we date is found!
-			}
-			else
-			{
-				// here we will point to the number before lower_bound
-				if (it != data.begin())
-					it--;
-			}
+			--it;
 
-			// print valid exchange rate
+			// // Extract value after the pipe 
+			value = strtod(line.substr(line.find('|')+1).c_str(), &end);
+
+			// prints valid exchange rate
 			std::cout << date << " => " << value << " = "
-			<< static_cast<float>(it->second * value) << std::endl;
+			<< (it->second * value) << std::endl;
 		}
 
 	}
 }
-
 
 int	main(int ac, char** av)
 {
@@ -154,7 +174,7 @@ int	main(int ac, char** av)
 		std::cerr << "Usage: ./btc input.csv\n";
 		return (1);
 	}
-	std::map<std::string, float> data;
+	std::map<std::string, double> data;
 
 	// Reads from the given data.
 	data = parseDataIntoMap("cpp_09/data.csv");
