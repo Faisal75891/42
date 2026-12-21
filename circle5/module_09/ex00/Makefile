@@ -8,7 +8,7 @@ OBJ = main.o BitcoinExchange.o
 
 all: $(NAME)
 
-$(NAME): $(OBJ) # $(HEADERS)
+$(NAME): $(OBJ) $(HEADERS)
 	$(CXX) $(CXXFLAGS) $(OBJ) -o $(NAME)
 
 %.o: %.cpp
