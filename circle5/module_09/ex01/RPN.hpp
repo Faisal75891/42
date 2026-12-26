@@ -1,19 +1,16 @@
 
 #pragma once
 
-#include <list>
 #include <string>
+#include <stack>
+#include <sstream>
 #include <iostream>
 
 class RPN
 {
-	protected:
-		std::list<int>	stack;
 	private:
-		bool isValidValue( char );
 	public:
-		bool parseExpression( char* );
-		bool computeOutput();
+		bool    computeOutput(const std::string& av);
 		RPN();
 		RPN(const RPN& );
 		RPN& operator=(const RPN& );
